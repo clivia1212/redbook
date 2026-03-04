@@ -1,0 +1,39 @@
+# 浏览器自动化（数据采集）
+playwright
+
+# HTTP 客户端（API 调用 + LLM 生成）
+httpx
+
+# 异步文件 IO
+aiofiles
+
+# HTML → Markdown 转换
+crawl4ai
+
+# ORM / 数据库
+sqlmodel
+
+# 数据校验
+pydantic
+
+# 时间处理
+python-dateutil
+
+# 监控指标
+prometheus-client
+
+# Web 服务框架
+fastapi
+uvicorn[standard]
+
+# 模板（HTML 渲染，可选）
+jinja2
+
+# 文件上传支持
+python-multipart
+
+# 图片处理（发布前本地处理，可选）
+Pillow
+
+# AI 生图（gemini_img_gen.py，通过 OpenRouter）
+python-dotenv

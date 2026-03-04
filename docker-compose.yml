@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  xhs-crawler:
+    build: .
+    container_name: xhs-crawler
+    restart: unless-stopped
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ./cookies.json:/app/cookies.json:ro
+      - ./outputs:/app/outputs
+      - ./xhs.db:/app/xhs.db
+    command: ["python", "-m", "xhs_crawler.cli", "--config", "/app/config.json"]
+    ports:
+      - "9109:9109"
+

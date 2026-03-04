@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>🌸 小红书内容工坊</title>
+<style>
+/* ── 基础 ── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pink:#ff2d55;--pink-light:#ff6b8a;--pink-bg:#fff5f7;
+  --purple:#7c3aed;--purple-light:#a78bfa;
+  --gray-1:#f9fafb;--gray-2:#f3f4f6;--gray-3:#e5e7eb;
+  --gray-7:#374151;--gray-9:#111827;
+  --green:#10b981;--orange:#f59e0b;--red:#ef4444;
+  --shadow:0 4px 24px rgba(0,0,0,.08);
+  --radius:16px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f0f4;color:var(--gray-9);min-height:100vh}
+a{color:var(--pink);text-decoration:none}
+
+/* ── 顶栏 ── */
+.topbar{background:#fff;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 0 var(--gray-3);position:sticky;top:0;z-index:100}
+.logo{font-size:1.25rem;font-weight:700;color:var(--pink)}
+.login-badge{display:flex;align-items:center;gap:8px;font-size:.875rem;cursor:pointer;padding:6px 14px;border-radius:20px;border:1.5px solid var(--gray-3);background:#fff;transition:all .2s}
+.login-badge:hover{border-color:var(--pink);color:var(--pink)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gray-3)}
+.dot.online{background:var(--green)}
+.login-avatar{width:22px;height:22px;border-radius:50%;display:none;object-fit:cover;border:1px solid var(--gray-3)}
+.login-initial{display:none;width:22px;height:22px;border-radius:50%;background:#d1fae5;color:#065f46;font-size:.74rem;font-weight:700;align-items:center;justify-content:center}
+
+/* ── 步骤进度条 ── */
+.steps-bar{background:#fff;padding:16px 28px;border-bottom:1px solid var(--gray-3)}
+.steps{display:flex;gap:0;max-width:900px;margin:0 auto}
+.step-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;position:relative}
+.step-item:not(:last-child)::after{content:'';position:absolute;top:18px;left:50%;width:100%;height:2px;background:var(--gray-3);z-index:0}
+.step-item.done::after{background:var(--pink)}
+.step-circle{width:36px;height:36px;border-radius:50%;background:var(--gray-2);color:var(--gray-7);font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;transition:all .3s}
+.step-item.active .step-circle{background:var(--pink);color:#fff;box-shadow:0 0 0 4px rgba(255,45,85,.15)}
+.step-item.done .step-circle{background:var(--green);color:#fff}
+.step-label{font-size:.75rem;color:var(--gray-7);font-weight:500;white-space:nowrap}
+.step-item.active .step-label{color:var(--pink);font-weight:700}
+
+/* ── 主内容 ── */
+.main{max-width:960px;margin:28px auto;padding:0 20px}
+.panel{display:none;animation:fadeIn .3s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── 卡片 ── */
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:28px;margin-bottom:20px}
+.card-title{font-size:1.1rem;font-weight:700;color:var(--gray-9);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title .icon{font-size:1.3rem}
+
+/* ── 表单元素 ── */
+label{font-size:.875rem;color:var(--gray-7);font-weight:500;display:block;margin-bottom:5px}
+input[type=text],input[type=number],input[type=password],textarea,select{width:100%;padding:10px 14px;border:1.5px solid var(--gray-3);border-radius:10px;font-size:.9rem;outline:none;transition:border .2s;background:#fff}
+input:focus,textarea:focus,select:focus{border-color:var(--pink)}
+textarea{resize:vertical;min-height:100px;line-height:1.6}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.triple{grid-template-columns:1fr 1fr 1fr}
+.form-group{margin-bottom:16px}
+
+/* ── 按钮 ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:10px;font-weight:600;font-size:.9rem;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:var(--pink);color:#fff}
+.btn-primary:hover{background:var(--pink-light);transform:translateY(-1px);box-shadow:0 4px 12px rgba(255,45,85,.3)}
+.btn-secondary{background:var(--gray-2);color:var(--gray-7)}
+.btn-secondary:hover{background:var(--gray-3)}
+.btn-ghost{background:transparent;color:var(--pink);border:1.5px solid var(--pink)}
+.btn-ghost:hover{background:var(--pink-bg)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#059669}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-full{width:100%;justify-content:center}
+
+/* ── 标签输入 ── */
+.tag-input-wrap{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1.5px solid var(--gray-3);border-radius:10px;min-height:48px;cursor:text;align-items:center}
+.tag-input-wrap:focus-within{border-color:var(--pink)}
+.tag-chip{background:var(--pink-bg);color:var(--pink);padding:3px 10px;border-radius:20px;font-size:.8rem;display:flex;align-items:center;gap:4px}
+.tag-chip .remove{cursor:pointer;font-size:1rem;line-height:1;opacity:.6}
+.tag-chip .remove:hover{opacity:1}
+.tag-raw-input{border:none;outline:none;flex:1;min-width:80px;font-size:.9rem;background:transparent}
+
+/* ── 表格 ── */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--gray-3)}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th{background:var(--gray-1);color:var(--gray-7);font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--gray-3);white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--gray-3);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--pink-bg)}
+.score-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.8rem;font-weight:700}
+.score-hot{background:#fef3c7;color:#d97706}
+.score-warm{background:#d1fae5;color:#065f46}
+.score-cold{background:var(--gray-2);color:var(--gray-7)}
+.link-btn{color:var(--pink);cursor:pointer;font-size:.8rem;padding:4px 10px;border-radius:6px;border:1px solid var(--pink-bg);background:var(--pink-bg);white-space:nowrap}
+.link-btn:hover{background:var(--pink);color:#fff}
+
+/* ── 分析结果 ── */
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.analysis-block{background:var(--gray-1);border-radius:12px;padding:18px}
+.analysis-block h4{font-size:.85rem;color:var(--gray-7);font-weight:600;margin-bottom:10px}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.78rem;margin:3px 2px}
+.pill.yes{background:#d1fae5;color:#065f46}
+.pill.no{background:var(--gray-2);color:var(--gray-7)}
+.pill.tag{background:var(--pink-bg);color:var(--pink)}
+.success-list{list-style:none;display:flex;flex-direction:column;gap:6px}
+.success-list li{font-size:.85rem;color:var(--gray-7)}
+.formula-box{background:#ede9fe;border-radius:8px;padding:12px 16px;font-size:.85rem;color:var(--purple);font-weight:500;margin-top:12px}
+
+/* ── 生成区 ── */
+.gen-output{background:var(--gray-1);border-radius:12px;padding:20px;margin-top:16px}
+.gen-title{font-size:1.1rem;font-weight:700;color:var(--gray-9);margin-bottom:12px;padding:10px 14px;background:#fff;border-radius:8px;border:1.5px solid var(--gray-3)}
+.gen-content{font-size:.9rem;line-height:1.8;color:var(--gray-7);background:#fff;border-radius:8px;padding:14px;border:1.5px solid var(--gray-3);min-height:180px}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+
+/* ── 图片区 ── */
+.image-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+.image-card{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1;border:2px solid var(--gray-3);cursor:pointer}
+.image-card img{width:100%;height:100%;object-fit:cover}
+.image-card.selected{border-color:var(--pink)}
+.image-card .check{position:absolute;top:6px;right:6px;background:var(--pink);color:#fff;border-radius:50%;width:22px;height:22px;display:none;align-items:center;justify-content:center;font-size:.75rem}
+.image-card.selected .check{display:flex}
+.image-card.dragging{opacity:.55;transform:scale(.98)}
+.image-card .order-badge{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:10px;padding:2px 6px;font-size:.72rem;line-height:1}
+.image-card .drag-handle{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.5);color:#fff;border-radius:6px;padding:2px 6px;font-size:.72rem}
+.image-card .cover-btn{position:absolute;right:36px;bottom:6px;height:24px;border:none;border-radius:12px;background:rgba(16,185,129,.9);color:#fff;cursor:pointer;font-size:.72rem;padding:0 7px}
+.image-card .cover-btn:hover{background:var(--green)}
+.image-card .delete-btn{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border:none;border-radius:50%;background:rgba(239,68,68,.92);color:#fff;cursor:pointer;font-size:.8rem}
+.image-card .delete-btn:hover{background:var(--red)}
+
+/* ── 上传区 ── */
+.upload-zone{border:2px dashed var(--gray-3);border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:all .2s}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--pink);background:var(--pink-bg)}
+.upload-zone p{color:var(--gray-7);font-size:.9rem;margin-top:8px}
+
+/* ── 进度 ── */
+.progress-bar{height:6px;background:var(--gray-2);border-radius:3px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--pink),var(--pink-light));border-radius:3px;transition:width .4s}
+.status-msg{font-size:.85rem;color:var(--gray-7);margin-top:6px}
+
+/* ── 通知 ── */
+.toast-wrap{position:fixed;top:72px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;border-radius:10px;font-size:.875rem;font-weight:500;box-shadow:0 4px 16px rgba(0,0,0,.12);min-width:220px;animation:slideIn .3s ease}
+.toast.success{background:#d1fae5;color:#065f46}
+.toast.error{background:#fee2e2;color:#991b1b}
+.toast.info{background:#dbeafe;color:#1e40af}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── 登录弹窗 ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:flex;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:var(--radius);padding:32px;width:360px;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.15)}
+.modal h3{font-size:1.2rem;font-weight:700;margin-bottom:8px}
+.modal p{font-size:.875rem;color:var(--gray-7);margin-bottom:20px}
+.qr-img{width:200px;height:200px;border-radius:12px;border:2px solid var(--gray-3)}
+
+/* ── 服务商按钮 ── */
+.model-card-btn:hover{border-color:var(--pink)!important;background:#fff7f9!important}
+.model-card-btn:hover span{color:var(--pink)!important}
+
+/* ── 内容管理 ── */
+.manage-panel .gen-history-item{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px;border:1px solid var(--gray-3);border-radius:10px;margin-bottom:12px;background:#fff}
+.manage-panel .gen-history-item:hover{border-color:var(--pink);background:var(--pink-bg)}
+.manage-panel .gen-history-item .meta{flex:1;min-width:0}
+.manage-panel .gen-history-item .title{font-weight:600;color:var(--gray-9);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.manage-panel .gen-history-item .time{font-size:.78rem;color:var(--gray-7)}
+.manage-panel .gen-history-item .preview{font-size:.8rem;color:var(--gray-7);line-height:1.5;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.manage-panel .gen-history-item .actions{display:flex;gap:8px;flex-shrink:0}
+.nav-link-manage.active-link,.nav-link-imggen.active-link{color:var(--pink)!important;font-weight:600}
+
+/* 内容管理 Tab ── */
+.manage-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.manage-tab{padding:10px 20px;border-radius:10px;border:1.5px solid var(--gray-3);background:#fff;cursor:pointer;font-weight:500;color:var(--gray-7);transition:all .2s}
+.manage-tab:hover{border-color:var(--pink);color:var(--pink)}
+.manage-tab.active{background:var(--pink);color:#fff;border-color:var(--pink)}
+.manage-tab-content{display:none}
+.manage-tab-content.active{display:block}
+.manage-panel .crawl-note-row,.manage-panel .publish-record-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--gray-2);gap:12px}
+.manage-panel .crawl-note-row:hover,.manage-panel .publish-record-row:hover{background:var(--pink-bg)}
+
+/* 生图模块 ── */
+.img-gen-panel .img-gen-tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.img-gen-tab{padding:10px 20px;border-radius:10px;border:1.5px solid var(--gray-3);background:#fff;cursor:pointer;font-weight:500;color:var(--gray-7);transition:all .2s}
+.img-gen-tab:hover{border-color:var(--pink);color:var(--pink)}
+.img-gen-tab.active{background:var(--pink);color:#fff;border-color:var(--pink)}
+.img-gen-content{display:none}
+.img-gen-content.active{display:block}
+.asset-picker-modal .modal{max-width:720px;max-height:85vh;overflow:auto}
+.asset-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:12px}
+.asset-picker-item{cursor:pointer;border-radius:10px;overflow:hidden;border:2px solid var(--gray-3);aspect-ratio:1;transition:all .15s}
+.asset-picker-item:hover,.asset-picker-item.selected{border-color:var(--pink);box-shadow:0 0 0 2px rgba(255,45,85,.2)}
+
+/* ── 响应式 ── */
+@media(max-width:640px){
+  .form-row,.form-row.triple{grid-template-columns:1fr}
+  .analysis-grid{grid-template-columns:1fr}
+  .steps{gap:0}.step-label{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ── 顶栏 ── -->
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:20px">
+    <a href="/" class="logo">🌸 小红书内容工坊</a>
+    <a href="/img-gen" style="font-size:.875rem;color:var(--gray-7);font-weight:500" class="nav-link-imggen">🎨 生图</a>
+    <a href="/manage" style="font-size:.875rem;color:var(--gray-7);font-weight:500" class="nav-link-manage">📋 内容管理</a>
+  </div>
+  <div class="login-badge" onclick="onLoginBadgeClick()">
+    <img id="loginAvatar" class="login-avatar" alt="avatar"/>
+    <span id="loginInitial" class="login-initial"></span>
+    <span class="dot" id="loginDot"></span>
+    <span id="loginText">检查登录状态…</span>
+  </div>
+</div>
+
+<!-- ── 步骤进度 ── -->
+<div class="steps-bar">
+  <div class="steps" id="stepsBar">
+    <div class="step-item active" onclick="goStep(1)" id="step1">
+      <div class="step-circle">1</div>
+      <div class="step-label">采集数据</div>
+    </div>
+    <div class="step-item" onclick="goStep(2)" id="step2">
+      <div class="step-circle">2</div>
+      <div class="step-label">爆款排行</div>
+    </div>
+    <div class="step-item" onclick="goStep(3)" id="step3">
+      <div class="step-circle">3</div>
+      <div class="step-label">内容拆解</div>
+    </div>
+    <div class="step-item" onclick="goStep(4)" id="step4">
+      <div class="step-circle">4</div>
+      <div class="step-label">AI 仿写</div>
+    </div>
+    <div class="step-item" onclick="goStep(5)" id="step5">
+      <div class="step-circle">5</div>
+      <div class="step-label">一键发布</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 主内容 ── -->
+<div class="main">
+
+<!-- 独立模块：无 data-step，不参与 goStep 步骤切换 -->
+<!-- ════════════ 内容管理（/manage）════════════ -->
+<div class="panel manage-panel" id="panelManage" style="display:none">
+  <div class="manage-tabs">
+    <button class="manage-tab active" data-tab="drafts" onclick="switchManageTab('drafts')">📝 内容草稿</button>
+    <button class="manage-tab" data-tab="notes" onclick="switchManageTab('notes')">📚 采集素材</button>
+    <button class="manage-tab" data-tab="images" onclick="switchManageTab('images')">🖼 图片素材</button>
+    <button class="manage-tab" data-tab="publish" onclick="switchManageTab('publish')">📤 发布记录</button>
+  </div>
+  <div class="manage-content">
+    <div id="manageDrafts" class="manage-tab-content active">
+      <div class="card">
+        <div class="card-title" style="justify-content:space-between">
+          <span><span class="icon">📝</span> 内容草稿</span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-secondary" onclick="loadGenHistory()">🔄 刷新</button>
+            <a href="/" class="btn btn-primary">✨ 去生成</a>
+          </div>
+        </div>
+        <p style="font-size:.875rem;color:var(--gray-7);margin-bottom:16px">查看、编辑并发布历史生成的内容</p>
+        <div id="genHistoryList">加载中…</div>
+      </div>
+    </div>
+    <div id="manageNotes" class="manage-tab-content">
+      <div class="card">
+        <div class="card-title" style="justify-content:space-between">
+          <span><span class="icon">📚</span> 采集素材</span>
+          <input type="text" id="manageNotesKeyword" placeholder="搜索关键词" style="padding:6px 12px;border-radius:8px;border:1px solid var(--gray-3);width:180px" onkeydown="if(event.key==='Enter')loadCrawlNotes()"/>
+          <button class="btn btn-secondary" onclick="loadCrawlNotes()">🔄 刷新</button>
+        </div>
+        <div id="crawlNotesList">加载中…</div>
+      </div>
+    </div>
+    <div id="manageImages" class="manage-tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">🖼</span> 图片素材
+        </div>
+        <div id="manageImagesList">加载中…</div>
+      </div>
+    </div>
+    <div id="managePublish" class="manage-tab-content">
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">📤</span> 发布记录
+        </div>
+        <div id="publishRecordsList">加载中…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 独立模块：无 data-step，不参与 goStep -->
+<!-- ════════════ 生图模块（/img-gen）════════════ -->
+<div class="panel img-gen-panel" id="panelImgGen" style="display:none">
+  <div class="img-gen-tabs">
+    <button class="img-gen-tab active" data-tab="analyze" onclick="switchImgGenTab('analyze')">📷 上传解构</button>
+    <button class="img-gen-tab" data-tab="generate" onclick="switchImgGenTab('generate')">✨ 提示词+参考图生图</button>
+    <button class="img-gen-tab" data-tab="assets" onclick="switchImgGenTab('assets')">🖼 素材库</button>
+  </div>
+  <div class="img-gen-content active" id="imgGenAnalyze">
+    <div class="card">
+      <div class="card-title"><span class="icon">📷</span> 上传图片解构分析</div>
+      <p style="font-size:.875rem;color:var(--gray-7);margin-bottom:16px">上传图片，AI 分析构图、风格、色彩，并输出适合生图的提示词建议</p>
+      <div class="form-group">
+        <label>选择图片</label>
+        <input type="file" id="analyzeImageInput" accept="image/*" style="font-size:.9rem"/>
+      </div>
+      <div class="form-group">
+        <label>OpenRouter API Key</label>
+        <input type="password" id="analyzeApiKey" placeholder="留空则使用 config.json" style="font-size:.85rem"/>
+      </div>
+      <button class="btn btn-primary" onclick="analyzeUploadedImage()" id="analyzeBtn">🔬 开始分析</button>
+      <div id="analyzeResult" style="margin-top:20px;display:none;padding:16px;background:var(--gray-1);border-radius:10px;font-size:.9rem"></div>
+    </div>
+  </div>
+  <div class="img-gen-content" id="imgGenGenerate">
+    <div class="card">
+      <div class="card-title"><span class="icon">✨</span> 提示词 + 参考图生成</div>
+      <p style="font-size:.875rem;color:var(--gray-7);margin-bottom:16px">输入提示词，可选上传参考图做图生图，生成结果自动加入素材库</p>
+      <div class="form-group">
+        <label>生图提示词</label>
+        <input type="text" id="imgGenPrompt" placeholder="如：一只金毛在麦田里奔跑，夕阳暖色"/>
+      </div>
+      <div class="form-group">
+        <label>参考图（可选，图生图）</label>
+        <input type="file" id="imgGenRefInput" accept="image/*" style="font-size:.8rem"/>
+      </div>
+      <div class="form-group">
+        <label>OpenRouter API Key</label>
+        <input type="password" id="imgGenApiKey" placeholder="留空则使用 config.json" style="font-size:.85rem"/>
+      </div>
+      <button class="btn btn-primary" onclick="imgGenGenerate()" id="imgGenBtn">🎨 生成并加入素材</button>
+    </div>
+  </div>
+  <div class="img-gen-content" id="imgGenAssets">
+    <div class="card">
+      <div class="card-title" style="justify-content:space-between">
+        <span><span class="icon">🖼</span> 素材库</span>
+        <a href="/" class="btn btn-primary">➡️ 去发布</a>
+      </div>
+      <p style="font-size:.875rem;color:var(--gray-7);margin-bottom:16px">上传与 AI 生成的图片，发布时可选用</p>
+      <div id="imgGenAssetsGrid" class="image-grid">加载中…</div>
+    </div>
+  </div>
+</div>
+
+<!-- 步骤面板：带 data-step 的参与 goStep 切换；新增独立模块勿加 data-step -->
+<!-- ════════════ STEP 1 采集 ════════════ -->
+<div class="panel step-panel active" id="panel1" data-step="1">
+  <div class="card">
+    <div class="card-title"><span class="icon">🔍</span> 第一步：设置采集参数</div>
+
+    <div class="form-group">
+      <label>搜索关键词（回车添加多个）</label>
+      <div class="tag-input-wrap" id="keywordWrap" onclick="document.getElementById('kwInput').focus()">
+        <input type="text" class="tag-raw-input" id="kwInput" placeholder="输入关键词，回车确认" onkeydown="handleKwInput(event)"/>
+      </div>
+    </div>
+
+    <div class="form-row triple">
+      <div class="form-group">
+        <label>内容类型</label>
+        <select id="noteType">
+          <option value="all">综合（全部）</option>
+          <option value="image" selected>图文</option>
+          <option value="video">视频</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>排序方式</label>
+        <select id="sortBy">
+          <option value="general" selected>综合排序</option>
+          <option value="hottest">最多点赞</option>
+          <option value="latest">最新发布</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>最多采集条数</label>
+        <input type="number" id="maxNotes" value="30" min="5" max="220"/>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="startCrawl()" id="crawlBtn">
+      🚀 开始采集
+    </button>
+
+    <div id="crawlProgress" style="display:none;margin-top:16px">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="status-msg" id="crawlMsg">采集中…</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span class="icon">💡</span> 使用说明</div>
+    <ul style="color:var(--gray-7);font-size:.875rem;line-height:2;padding-left:18px">
+      <li>首次使用请先点击右上角登录状态，确保已登录小红书</li>
+      <li>输入一个或多个关键词，每个关键词最多采集 220 条笔记</li>
+      <li>采集完成后自动进入「爆款排行」页面</li>
+      <li>如果已有历史数据，可直接点击顶部步骤跳转</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ════════════ STEP 2 爆款排行 ════════════ -->
+<div class="panel step-panel" id="panel2" data-step="2">
+  <div class="card">
+    <div class="card-title" style="justify-content:space-between">
+      <span><span class="icon">🏆</span> 爆款排行榜</span>
+      <button class="btn btn-secondary" style="font-size:.8rem;padding:6px 14px" onclick="loadNotes()">🔄 刷新</button>
+    </div>
+    <div id="notesTable">
+      <div style="text-align:center;padding:40px;color:var(--gray-7)">加载中…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ STEP 3 内容拆解 ════════════ -->
+<div class="panel step-panel" id="panel3" data-step="3">
+  <div class="card">
+    <div class="card-title"><span class="icon">🔬</span> 爆款内容拆解</div>
+    <div id="selectedNoteInfo" style="background:var(--pink-bg);border-radius:10px;padding:14px;margin-bottom:16px;font-size:.875rem;color:var(--gray-7)">
+      请先在「爆款排行」中选择一篇笔记进行拆解
+    </div>
+    <div id="deconstructResult" style="display:none"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="useForGenerate()" id="useForGenBtn" style="display:none">
+        ✍️ 用此笔记生成仿写 →
+      </button>
+      <button class="btn btn-secondary" onclick="goStep(2)">← 返回排行</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ STEP 4 AI 仿写 ════════════ -->
+<div class="panel step-panel" id="panel4" data-step="4">
+  <div class="card">
+    <div class="card-title"><span class="icon">✨</span> AI 仿写生成</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>创作主题 / 关键词</label>
+        <input type="text" id="genTopic" placeholder="如：上海咖啡厅推荐"/>
+      </div>
+      <div class="form-group">
+        <label>写作风格</label>
+        <select id="genStyle">
+          <option value="">不限风格</option>
+          <option value="干货攻略">📋 干货攻略</option>
+          <option value="故事情感">💕 故事情感</option>
+          <option value="种草测评">🛍️ 种草测评</option>
+          <option value="打卡记录">📍 打卡记录</option>
+          <option value="vlog日记">📹 vlog日记</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="refNoteSection" style="display:none;margin-bottom:16px">
+      <label>参考爆款笔记</label>
+      <div id="refNoteList" style="background:var(--pink-bg);border-radius:8px;padding:10px 14px;font-size:.875rem;color:var(--gray-7)"></div>
+    </div>
+
+    <div class="form-group">
+      <label>额外要求（可选）</label>
+      <textarea id="extraReq" rows="2" placeholder="如：结尾要有互动引导，字数在400字左右，语气活泼…"></textarea>
+    </div>
+
+    <details id="apiDetails" style="margin-bottom:16px" open>
+      <summary style="cursor:pointer;font-size:.875rem;color:var(--gray-7);font-weight:600;padding:10px 14px;background:var(--gray-1);border-radius:8px;list-style:none;display:flex;align-items:center;gap:6px">
+        🔑 AI 大模型设置
+      </summary>
+      <div style="padding:16px;background:var(--gray-1);border-radius:0 0 8px 8px;border-top:1px solid var(--gray-3)">
+
+        <!-- 选择模型 -->
+        <div class="form-row" style="align-items:flex-end;gap:12px">
+          <div class="form-group" style="flex:1;margin-bottom:0">
+            <label>选择模型</label>
+            <select id="providerSelect" onchange="setProvider(this.value)" style="width:100%">
+              <option value="">-- 请选择模型 --</option>
+              <option value="openai_gpt4o_mini">🤖 OpenAI GPT-4o Mini</option>
+              <option value="google_gemini">🔷 Google Gemini 3 Flash</option>
+              <option value="moonshotai_kimi">🌙 Moonshot Kimi K2.5</option>
+              <option value="qwen_flash">🔮 Qwen 3.5 Flash</option>
+            </select>
+          </div>
+          <div style="margin-bottom:4px">
+            <span id="apiStatusBadge" style="display:inline-block;font-size:.78rem;padding:4px 10px;border-radius:10px;background:var(--gray-2);color:var(--gray-7);white-space:nowrap">未验证</span>
+          </div>
+        </div>
+
+        <!-- API Key + 自定义模型输入 -->
+        <div class="form-row" style="margin-top:14px">
+          <div class="form-group">
+            <label>API Key <span id="apiKeyHint" style="font-size:.75rem;color:var(--pink)"></span></label>
+            <div style="display:flex;gap:8px">
+              <input type="password" id="apiKey" placeholder="sk-..." style="flex:1"/>
+              <button type="button" class="btn btn-secondary" style="padding:8px 14px;font-size:.82rem;white-space:nowrap" onclick="testApiKey()" id="testBtn">🔍 测试</button>
+            </div>
+            <div id="testResult" style="display:none;margin-top:8px;padding:8px 12px;border-radius:8px;font-size:.82rem"></div>
+          </div>
+          <div class="form-group">
+            <label>模型名称 <span style="font-size:.72rem;color:var(--gray-7)">（可手动修改）</span></label>
+            <input type="text" id="apiModel" value="openai/gpt-4o-mini" placeholder="模型名称" oninput="onModelInputChange()"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Base URL</label>
+          <input type="text" id="apiBaseUrl" value="https://openrouter.ai/api/v1"/>
+        </div>
+        <div id="apiGetKeyLink" style="font-size:.8rem;color:var(--gray-7);margin-top:4px"></div>
+      </div>
+    </details>
+
+    <button class="btn btn-primary btn-full" onclick="generateNote()" id="genBtn">
+      ✨ AI 一键生成
+    </button>
+
+    <div id="genResult" style="display:none;margin-top:20px">
+      <div class="gen-output">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-size:.875rem;font-weight:600;color:var(--gray-7)">生成结果（可直接编辑）</div>
+          <button class="btn btn-ghost" style="padding:5px 14px;font-size:.8rem" onclick="copyToPublish()">➡️ 去发布</button>
+        </div>
+        <div style="margin-bottom:8px"><label>标题</label><input type="text" id="outTitle" class="gen-title"/></div>
+        <div><label>正文</label><textarea id="outContent" class="gen-content" rows="10"></textarea></div>
+        <div style="margin-top:10px"><label>标签</label><div class="tags-row" id="outTags"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ STEP 5 发布 ════════════ -->
+<div class="panel step-panel" id="panel5" data-step="5">
+  <div class="card">
+    <div class="card-title"><span class="icon">📮</span> 发布笔记</div>
+
+    <div class="form-row">
+      <div>
+        <div class="form-group">
+          <label>标题（最多20字）</label>
+          <input type="text" id="pubTitle" maxlength="20" placeholder="输入标题"/>
+          <div style="font-size:.75rem;color:var(--gray-7);margin-top:4px" id="titleCount">0 / 20</div>
+        </div>
+        <div class="form-group">
+          <label>正文内容</label>
+          <textarea id="pubContent" rows="10" placeholder="输入正文…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>话题标签（空格或逗号分隔）</label>
+          <input type="text" id="pubTags" placeholder="美食 上海 探店"/>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>可见范围</label>
+            <select id="pubVisibility">
+              <option>公开可见</option>
+              <option>仅自己可见</option>
+              <option>仅互关好友可见</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:10px;padding-top:22px">
+            <input type="checkbox" id="isOriginal" style="width:auto"/>
+            <label for="isOriginal" style="margin:0;cursor:pointer">声明原创</label>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:12px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+            <input type="checkbox" id="useSchedule" style="width:auto" onchange="toggleScheduleInput()"/>
+            <label for="useSchedule" style="margin:0;cursor:pointer">⏰ 定时发布</label>
+          </div>
+          <div id="scheduleInputWrap" style="display:none">
+            <input type="datetime-local" id="scheduleAt" min="" style="max-width:240px"/>
+            <span style="font-size:.78rem;color:var(--gray-7);margin-left:8px">小红书将在指定时间自动发布</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="form-group">
+          <label>封面图片（至少1张）</label>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <button type="button" class="btn btn-ghost" style="font-size:.85rem;padding:6px 14px" onclick="openAssetPicker()">📂 从素材库选择</button>
+          </div>
+          <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()" ondragover="dragOver(event)" ondrop="dropFiles(event)" ondragleave="dragLeave(event)">
+            <div style="font-size:2rem">🖼️</div>
+            <p>点击上传或拖拽图片<br><span style="font-size:.8rem;color:var(--gray-7)">支持 JPG / PNG / WEBP</span></p>
+          </div>
+          <input type="file" id="fileInput" multiple accept="image/*" style="display:none" onchange="uploadImages(this.files)"/>
+        </div>
+        <details class="nano-gen-details" style="margin-top:12px">
+          <summary style="cursor:pointer;font-size:.875rem;color:var(--gray-7);font-weight:600;padding:10px 14px;background:var(--gray-1);border-radius:8px;list-style:none;display:flex;align-items:center;gap:6px">
+            🎨 AI 生图（OpenRouter · 免费额度）
+          </summary>
+          <div style="padding:16px;background:var(--gray-1);border-radius:0 0 8px 8px;border-top:1px solid var(--gray-3);margin-top:12px">
+            <div class="form-group">
+              <label>提示词</label>
+              <input type="text" id="nanoPrompt" placeholder="如：一只金毛在麦田里奔跑，夕阳"/>
+            </div>
+            <div class="form-group">
+              <label>参考图（可选，图生图）</label>
+              <input type="file" id="nanoImageInput" accept="image/*" style="font-size:.8rem"/>
+            </div>
+            <div class="form-group">
+              <label>OpenRouter API Key <span id="nanoKeyStatus" style="font-size:.8rem;color:var(--green)"></span></label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="password" id="nanoApiKey" placeholder="留空则使用 config.json，免费模型见 openrouter.ai/keys" style="font-size:.85rem;flex:1"/>
+                <button type="button" class="btn btn-secondary" style="font-size:.8rem;padding:6px 12px;white-space:nowrap" onclick="saveOpenRouterKeyToConfig()">保存到配置</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="generateNanoImage()" id="nanoGenBtn">🎨 生成图片</button>
+          </div>
+        </details>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px">
+          <div style="font-size:.78rem;color:var(--gray-7)">支持拖拽调整发布顺序，点击右下角 ✕ 可删除</div>
+          <button type="button" class="btn btn-ghost" style="padding:4px 10px;font-size:.76rem" onclick="clearAllImages()">🗑 清空全部</button>
+        </div>
+        <div class="image-grid" id="imageGrid"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="publishNote()" id="pubBtn" style="margin-top:8px;font-size:1rem;padding:14px">
+      🚀 立即发布到小红书
+    </button>
+
+    <div id="pubResult" style="display:none;margin-top:16px;padding:16px;border-radius:10px;background:#d1fae5;color:#065f46;font-size:.9rem"></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ── 通知容器 ── -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ── 素材库选择弹窗 ── -->
+<div class="modal-overlay asset-picker-modal" id="assetPickerModal" style="display:none" onclick="if(event.target===this)closeAssetPicker()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3>📂 从素材库选择</h3>
+    <p style="font-size:.875rem;color:var(--gray-7)">点击图片加入发布列表</p>
+    <div id="assetPickerGrid" class="asset-picker-grid">加载中…</div>
+    <button class="btn btn-secondary" style="margin-top:16px" onclick="closeAssetPicker()">关闭</button>
+  </div>
+</div>
+
+<!-- ── 登录弹窗 ── -->
+<div class="modal-overlay" id="loginModal" style="display:none">
+  <div class="modal">
+    <h3>扫码登录小红书</h3>
+    <p>使用小红书 App 扫描下方二维码</p>
+    <img id="qrImg" class="qr-img" src="" alt="二维码加载中"/>
+    <p style="margin-top:14px;font-size:.8rem;color:var(--gray-7)">二维码有效期 3 分钟，过期请刷新</p>
+    <button class="btn btn-secondary" style="margin-top:14px" onclick="closeLoginModal()">关闭</button>
+  </div>
+</div>
+
+<script>
+// ── 全局状态 ─────────────────────────────────────────────────────────────────
+let currentStep = 1;
+let notes = [];
+let selectedNote = null;
+let selectedRefNotes = [];
+let selectedImages = [];
+let crawlInterval = null;
+let _isLoggedIn = false;
+let _loginUsername = '';
+let _loginPollTimer = null;
+let _draggingImageCard = null;
+const savedApiKey = () => localStorage.getItem('xhs_api_key') || '';
+const savedBaseUrl = () => localStorage.getItem('xhs_base_url') || 'https://openrouter.ai/api/v1';
+
+// ── 初始化 ────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  checkLogin();
+  document.getElementById('apiKey').value = savedApiKey();
+  document.getElementById('apiBaseUrl').value = savedBaseUrl();
+  const nanoKey = document.getElementById('nanoApiKey');
+  if (nanoKey) nanoKey.value = localStorage.getItem('xhs_openrouter_img_key') || localStorage.getItem('xhs_nano_api_key') || '';
+  checkGeminiKeyStatus();
+  document.getElementById('pubTitle').addEventListener('input', e => {
+    document.getElementById('titleCount').textContent = `${e.target.value.length} / 20`;
+  });
+  _initScheduleMinDate();
+
+  if (location.pathname === '/manage') {
+    document.querySelector('.steps-bar').style.display = 'none';
+    document.querySelectorAll('.panel:not(#panelManage)').forEach(p => p.style.display = 'none');
+    document.getElementById('panelManage').style.display = 'block';
+    document.querySelector('.nav-link-manage')?.classList?.add?.('active-link');
+    switchManageTab('drafts');
+  } else if (location.pathname === '/img-gen') {
+    document.querySelector('.steps-bar').style.display = 'none';
+    document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+    document.getElementById('panelImgGen').style.display = 'block';
+    document.querySelector('.nav-link-imggen')?.classList?.add?.('active-link');
+    switchImgGenTab('analyze');
+  } else {
+    const pendingImg = sessionStorage.getItem('xhs_pending_images');
+    if (pendingImg) {
+      try {
+        const paths = JSON.parse(pendingImg);
+        sessionStorage.removeItem('xhs_pending_images');
+        if (paths.length) {
+          goStep(5);
+          paths.forEach(p => addImageCard(p, (p||'').split(/[/\\]/).pop() || 'img'));
+          toast('素材已填入发布列表', 'success');
+        }
+      } catch (_) {}
+    }
+    const pending = sessionStorage.getItem('xhs_pending_publish');
+    if (pending) {
+      try {
+        const p = JSON.parse(pending);
+        sessionStorage.removeItem('xhs_pending_publish');
+        window._pendingDraftId = p.draft_id || null;
+        document.getElementById('pubTitle').value = p.title || '';
+        document.getElementById('pubContent').value = p.content || '';
+        document.getElementById('pubTags').value = p.tags || '';
+        document.getElementById('titleCount').textContent = `${(p.title||'').length} / 20`;
+        if (p.images && Array.isArray(p.images) && p.images.length) {
+          selectedImages = [];
+          document.getElementById('imageGrid').innerHTML = '';
+          p.images.forEach(img => addImageCard(img, (img||'').split(/[/\\]/).pop() || 'img'));
+        }
+        goStep(5);
+        toast('内容已填入发布页', 'success');
+      } catch (_) {}
+    }
+  }
+};
+
+// ── 步骤切换 ──────────────────────────────────────────────────────────────────
+function goStep(n) {
+  currentStep = n;
+  // 仅切换带 data-step 的 panel；新增模块不加此属性即自动排除
+  document.querySelectorAll('.panel[data-step]').forEach(p => p.classList.toggle('active', p.dataset.step === String(n)));
+  document.querySelectorAll('.step-item').forEach((s,i) => {
+    s.classList.toggle('active', i+1===n);
+    s.classList.toggle('done', i+1<n);
+  });
+  if (n === 2) loadNotes();
+}
+
+// ── 登录 ──────────────────────────────────────────────────────────────────────
+function renderLoginBadge(loggedIn, username = '') {
+  const dot = document.getElementById('loginDot');
+  const txt = document.getElementById('loginText');
+  const avatar = document.getElementById('loginAvatar');
+  const initial = document.getElementById('loginInitial');
+  if (loggedIn) {
+    dot.className = 'dot online';
+    _loginUsername = username || '';
+    txt.textContent = _loginUsername ? `已登录 · ${_loginUsername}` : '已登录';
+    if (_loginUsername) {
+      initial.textContent = _loginUsername.slice(0, 1).toUpperCase();
+      initial.style.display = 'inline-flex';
+    } else {
+      initial.style.display = 'none';
+    }
+    avatar.style.display = 'none';
+  } else {
+    dot.className = 'dot';
+    txt.textContent = '未登录，点击扫码';
+    _loginUsername = '';
+    initial.style.display = 'none';
+    avatar.style.display = 'none';
+  }
+}
+
+function stopLoginPolling() {
+  if (_loginPollTimer) {
+    clearInterval(_loginPollTimer);
+    _loginPollTimer = null;
+  }
+}
+
+function startLoginPolling() {
+  stopLoginPolling();
+  _loginPollTimer = setInterval(async () => {
+    const ok = await checkLogin(false);
+    if (ok) {
+      stopLoginPolling();
+      closeLoginModal();
+      toast('登录成功，状态已更新', 'success');
+    }
+  }, 2000);
+}
+
+async function checkLogin(showModalWhenNotLoggedIn = true) {
+  try {
+    const r = await fetch('/api/login/status');
+    const d = await r.json();
+    if (d.logged_in) {
+      _isLoggedIn = true;
+      renderLoginBadge(true, d.username || '');
+      return true;
+    } else {
+      _isLoggedIn = false;
+      renderLoginBadge(false);
+      if (showModalWhenNotLoggedIn) showLoginModal();
+      return false;
+    }
+  } catch(e) {
+    _isLoggedIn = false;
+    stopLoginPolling();
+    document.getElementById('loginText').textContent = '登录检查失败';
+    return false;
+  }
+}
+
+async function onLoginBadgeClick() {
+  // 未登录：直接走原来的扫码逻辑
+  if (!_isLoggedIn) {
+    await checkLogin(true);
+    return;
+  }
+  // 已登录：点击可退出并重新登录
+  if (!confirm('当前已登录。是否退出当前账号并重新扫码登录？')) return;
+  const badge = document.querySelector('.login-badge');
+  if (badge) badge.style.pointerEvents = 'none';
+  try {
+    const r = await fetch('/api/login/logout', { method: 'POST' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.detail || d.message || '退出失败');
+    _isLoggedIn = false;
+    renderLoginBadge(false);
+    toast('已退出，开始扫码新账号', 'success');
+    await showLoginModal();
+  } catch (e) {
+    toast(`退出失败: ${e.message}`, 'error');
+  } finally {
+    if (badge) badge.style.pointerEvents = '';
+  }
+}
+
+async function showLoginModal() {
+  document.getElementById('loginModal').style.display = 'flex';
+  try {
+    const r = await fetch('/api/login/qrcode');
+    const d = await r.json();
+    const b64 = d.qrcode || d.base64 || d.data || '';
+    if (b64) {
+      document.getElementById('qrImg').src = b64.startsWith('data:') ? b64 : `data:image/png;base64,${b64}`;
+      startLoginPolling();
+    } else {
+      document.getElementById('qrImg').removeAttribute('src');
+      toast(d._text || '二维码暂未返回，请稍后重试', 'error');
+    }
+  } catch(e) {
+    document.getElementById('qrImg').removeAttribute('src');
+    stopLoginPolling();
+    toast('二维码加载失败: ' + e.message, 'error');
+  }
+}
+function closeLoginModal() {
+  stopLoginPolling();
+  document.getElementById('loginModal').style.display = 'none';
+}
+
+// ── 关键词标签输入 ─────────────────────────────────────────────────────────────
+const keywords = [];
+function handleKwInput(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim();
+    if (val && !keywords.includes(val)) addKeyword(val);
+    e.target.value = '';
+  }
+}
+function addKeyword(kw) {
+  keywords.push(kw);
+  const chip = document.createElement('div');
+  chip.className = 'tag-chip';
+  chip.innerHTML = `${escHtml(kw)}<span class="remove" onclick="removeKeyword('${escHtml(kw)}',this)">×</span>`;
+  document.getElementById('keywordWrap').insertBefore(chip, document.getElementById('kwInput'));
+}
+function removeKeyword(kw, el) {
+  const i = keywords.indexOf(kw);
+  if (i > -1) keywords.splice(i, 1);
+  el.parentElement.remove();
+}
+
+// ── 采集 ──────────────────────────────────────────────────────────────────────
+async function startCrawl() {
+  if (!keywords.length) { toast('请先添加至少一个关键词', 'error'); return; }
+  const btn = document.getElementById('crawlBtn');
+  btn.disabled = true; btn.textContent = '采集中…';
+  document.getElementById('crawlProgress').style.display = 'block';
+
+  try {
+    await fetch('/api/crawl/start', {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        keywords,
+        note_type: document.getElementById('noteType').value,
+        sort: document.getElementById('sortBy').value,
+        max_notes: parseInt(document.getElementById('maxNotes').value),
+        use_mcp: true,
+      })
+    });
+    crawlInterval = setInterval(pollCrawl, 1200);
+  } catch(e) {
+    toast('启动采集失败: '+e.message,'error');
+    btn.disabled = false; btn.textContent = '🚀 开始采集';
+  }
+}
+
+async function pollCrawl() {
+  try {
+    const r = await fetch('/api/crawl/status');
+    const d = await r.json();
+    const pct = d.total ? Math.round(d.done/d.total*100) : (d.running?30:100);
+    document.getElementById('progressFill').style.width = pct+'%';
+    document.getElementById('crawlMsg').textContent = d.progress || '';
+    if (!d.running) {
+      clearInterval(crawlInterval);
+      document.getElementById('crawlBtn').disabled = false;
+      document.getElementById('crawlBtn').textContent = '🚀 开始采集';
+      toast('采集完成！'+d.progress,'success');
+      setTimeout(() => goStep(2), 800);
+    }
+  } catch(e) {}
+}
+
+// ── 爆款排行 ──────────────────────────────────────────────────────────────────
+async function loadNotes() {
+  document.getElementById('notesTable').innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-7)">加载中…</div>';
+  try {
+    const r = await fetch('/api/notes?limit=100');
+    const d = await r.json();
+    notes = d.notes || [];
+    renderNotesTable(notes);
+  } catch(e) { document.getElementById('notesTable').innerHTML = '<div style="color:red;padding:20px">加载失败: '+e.message+'</div>'; }
+}
+
+function getNoteId(n) { return n.note_id || n['笔记id'] || ''; }
+function getNoteTitle(n) { return n.title || n['笔记标题'] || '（无标题）'; }
+function isRefSelected(nid) { return selectedRefNotes.some(r => getNoteId(r) === nid); }
+
+function renderNotesTable(list) {
+  if (!list.length) {
+    document.getElementById('notesTable').innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-7)">暂无数据，请先采集</div>';
+    return;
+  }
+
+  const scoreRuleHtml = `
+    <div style="background:#fef9ec;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:.82rem;color:#92400e;line-height:1.8">
+      📊 <strong>爆款分计算规则（0-100分）：</strong>
+      原始分 = 点赞×0.4 + 收藏×0.4 + 评论×0.15 + 分享×0.05，再取对数归一化。
+      <span style="background:#fde68a;padding:1px 6px;border-radius:4px;margin-left:4px">🔥 ≥70 爆款</span>
+      <span style="background:#d1fae5;padding:1px 6px;border-radius:4px;margin-left:4px">✅ 40-69 潜力</span>
+      <span style="background:#e5e7eb;padding:1px 6px;border-radius:4px;margin-left:4px">📊 &lt;40 普通</span>
+    </div>`;
+
+  const rows = list.map((n,i) => {
+    const score = parseFloat(n.viral_score || 0);
+    const badge = score>=70 ? 'score-hot' : score>=40 ? 'score-warm' : 'score-cold';
+    const nid = escHtml(getNoteId(n));
+    const title = escHtml(getNoteTitle(n));
+    const author = escHtml(n.author || n['用户昵称'] || '');
+    const kw = escHtml(n.keyword || n['关键词'] || '');
+    const noteUrl = escHtml(n.note_url || n['笔记链接'] || `https://www.xiaohongshu.com/explore/${nid}`);
+    const likes = fmtNum(n.likes || n['点赞数'] || 0);
+    const collects = fmtNum(n.collects || n['收藏数'] || 0);
+    const comments = fmtNum(n.comments || n['评论数'] || 0);
+    const type = n.note_type || n['笔记类型'] || '图文';
+    const coverUrl = escHtml(n.cover_url || '');
+    const isRef = isRefSelected(getNoteId(n));
+
+    const coverHtml = coverUrl
+      ? `<img src="${coverUrl}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0;margin-right:10px" onerror="this.style.display='none'" />`
+      : `<div style="width:48px;height:48px;background:var(--gray-2);border-radius:6px;flex-shrink:0;margin-right:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem">📝</div>`;
+
+    const refBtnStyle = isRef
+      ? 'background:#d1fae5;color:#065f46;border-color:#6ee7b7'
+      : 'background:var(--purple-light);color:#fff;border-color:var(--purple-light)';
+    const refBtnText = isRef ? '✓ 取消参考' : '选为参考';
+
+    return `<tr id="row-${nid}">
+      <td style="color:var(--gray-7);font-size:.8rem;padding:12px 10px">${i+1}</td>
+      <td style="padding:10px 12px">
+        <div style="display:flex;align-items:flex-start">
+          ${coverHtml}
+          <div style="min-width:0">
+            <a href="${noteUrl}" target="_blank" style="font-weight:600;color:var(--gray-9);font-size:.875rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px" title="${title}">${title}</a>
+            <span style="font-size:.75rem;color:var(--gray-7);display:block;margin-top:3px">${author} · <span style="color:var(--pink)">${kw}</span></span>
+          </div>
+        </div>
+      </td>
+      <td><span style="font-size:.78rem;padding:2px 8px;border-radius:4px;background:${type==='视频'?'#ede9fe':'var(--pink-bg)'};color:${type==='视频'?'var(--purple)':'var(--pink)'}">${type}</span></td>
+      <td style="white-space:nowrap">👍 <strong>${likes}</strong></td>
+      <td style="white-space:nowrap">⭐ <strong>${collects}</strong></td>
+      <td style="white-space:nowrap">💬 ${comments}</td>
+      <td><span class="score-badge ${badge}">${score.toFixed(1)}</span></td>
+      <td style="white-space:nowrap">
+        <button class="link-btn" onclick="selectForDeconstruct('${nid}')">🔬 拆解</button>
+        <button class="link-btn" id="refbtn-${nid}" onclick="toggleRef('${nid}')" style="margin-left:4px;${refBtnStyle}">${refBtnText}</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('notesTable').innerHTML = scoreRuleHtml + `
+    <div style="font-size:.8rem;color:var(--gray-7);margin-bottom:10px">
+      共 <strong>${list.length}</strong> 条，按爆款分从高到低排列
+      <span id="refCountBadge" style="margin-left:8px;background:var(--pink-bg);color:var(--pink);padding:2px 8px;border-radius:10px;display:${selectedRefNotes.length?'inline':'none'}">
+        已选 ${selectedRefNotes.length} 条参考
+      </span>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>笔记</th><th>类型</th><th>点赞</th><th>收藏</th><th>评论</th><th>爆款分 ℹ</th><th>操作</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+
+// 格式化数字（>1万显示 x.x万）
+function fmtNum(v) {
+  const n = parseInt(v) || 0;
+  if (n >= 10000) return (n/10000).toFixed(1) + '万';
+  return n.toString();
+}
+
+// ── 内容拆解 ──────────────────────────────────────────────────────────────────
+async function selectForDeconstruct(noteId) {
+  selectedNote = notes.find(n => (n.note_id||n['笔记id']) === noteId);
+  if (!selectedNote) { toast('未找到笔记','error'); return; }
+  const title = selectedNote.title||selectedNote['笔记标题']||'';
+  document.getElementById('selectedNoteInfo').innerHTML = `
+    <strong>📝 ${escHtml(title)}</strong>
+    <span style="float:right">爆款分：<strong>${parseFloat(selectedNote.viral_score||0).toFixed(1)}</strong></span>`;
+  document.getElementById('deconstructResult').style.display = 'none';
+  goStep(3);
+  try {
+    const r = await fetch(`/api/notes/${noteId}/deconstruct`);
+    if (!r.ok) throw new Error(await r.text());
+    const d = await r.json();
+    renderDeconstruct(d);
+    document.getElementById('useForGenBtn').style.display = 'inline-flex';
+  } catch(e) { toast('拆解失败: '+e.message,'error'); }
+}
+
+function renderDeconstruct(d) {
+  const ta = d.title_analysis || {};
+  const ca = d.content_analysis || {};
+  const pill = (v,t,f) => `<span class="pill ${v?'yes':'no'}">${v?'✓':'✗'} ${v?t:f}</span>`;
+  document.getElementById('deconstructResult').style.display = 'block';
+  document.getElementById('deconstructResult').innerHTML = `
+    <div class="analysis-grid">
+      <div class="analysis-block">
+        <h4>🏷️ 标题结构分析</h4>
+        ${pill(ta.has_number,'含数字钩子','无数字')}
+        ${pill(ta.has_emoji,'含emoji','无emoji')}
+        ${pill(ta.has_emotion,'含情感词','无情感词')}
+        ${pill(ta.has_question,'疑问句','陈述句')}
+        ${pill(ta.has_contrast,'反差/悬念','无反差')}
+        <div style="margin-top:10px;font-size:.8rem;color:var(--orange)">💡 ${escHtml(ta.score_hint||'')}</div>
+      </div>
+      <div class="analysis-block">
+        <h4>📋 内容结构</h4>
+        <div style="font-size:.85rem;color:var(--gray-7);margin-bottom:8px"><strong>开头Hook：</strong>${escHtml(ca.hook||'').substring(0,80)}…</div>
+        <div style="font-size:.85rem;color:var(--gray-7);margin-bottom:8px"><strong>正文段落：</strong>${ca.body_paragraphs} 段 / ${ca.word_count} 字</div>
+        <div style="font-size:.85rem;color:var(--gray-7);margin-bottom:8px"><strong>结构类型：</strong>${(ca.structure_tags||[]).join('、')}</div>
+        ${ca.cta?`<div style="font-size:.85rem;color:var(--green)"><strong>CTA：</strong>${escHtml(ca.cta)}</div>`:''}
+      </div>
+      <div class="analysis-block">
+        <h4>✅ 爆款成功要素</h4>
+        <ul class="success-list">${(d.success_elements||[]).map(e=>`<li>${escHtml(e)}</li>`).join('')}</ul>
+      </div>
+      <div class="analysis-block">
+        <h4>🏷️ 话题标签</h4>
+        ${(d.tags||[]).map(t=>`<span class="pill tag">#${escHtml(t)}</span>`).join('')||'<span style="color:var(--gray-7);font-size:.85rem">暂无标签</span>'}
+      </div>
+    </div>
+    <div class="formula-box">📐 写作公式：${escHtml(d.writing_formula||'')}</div>`;
+}
+
+function toggleRef(noteId) {
+  const note = notes.find(n => getNoteId(n) === noteId);
+  if (!note) return;
+  const idx = selectedRefNotes.findIndex(n => getNoteId(n) === noteId);
+  const btn = document.getElementById(`refbtn-${noteId}`);
+  if (idx > -1) {
+    // 取消参考
+    selectedRefNotes.splice(idx, 1);
+    toast(`已取消参考：${getNoteTitle(note).substring(0,15)}`, 'info');
+    if (btn) { btn.textContent = '选为参考'; btn.style.cssText = 'margin-left:4px;background:var(--purple-light);color:#fff;border-color:var(--purple-light)'; }
+  } else {
+    // 选为参考
+    selectedRefNotes.push(note);
+    toast(`已选为参考：${getNoteTitle(note).substring(0,15)}`, 'success');
+    if (btn) { btn.textContent = '✓ 取消参考'; btn.style.cssText = 'margin-left:4px;background:#d1fae5;color:#065f46;border-color:#6ee7b7'; }
+  }
+  // 更新参考数量角标
+  const badge = document.getElementById('refCountBadge');
+  if (badge) {
+    badge.style.display = selectedRefNotes.length ? 'inline' : 'none';
+    badge.textContent = `已选 ${selectedRefNotes.length} 条参考`;
+  }
+}
+
+// 兼容旧名（useForGenerate 等地方可能调用）
+function selectAsRef(noteId) { toggleRef(noteId); }
+
+function useForGenerate() {
+  if (selectedNote) selectAsRef(selectedNote.note_id||selectedNote['笔记id']||'');
+  goStep(4);
+  updateRefNoteList();
+}
+
+function updateRefNoteList() {
+  if (!selectedRefNotes.length) {
+    document.getElementById('refNoteSection').style.display = 'none';
+    return;
+  }
+  document.getElementById('refNoteSection').style.display = 'block';
+  document.getElementById('refNoteList').innerHTML = selectedRefNotes.map((n,i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0">
+      <span>📌 ${escHtml((n.title||n['笔记标题']||'').substring(0,25))} (爆款分 ${parseFloat(n.viral_score||0).toFixed(0)})</span>
+      <span style="cursor:pointer;color:var(--red)" onclick="removeRef(${i})">✕</span>
+    </div>`).join('');
+}
+
+function removeRef(i) { selectedRefNotes.splice(i,1); updateRefNoteList(); }
+
+// ── AI 仿写 ───────────────────────────────────────────────────────────────────
+async function generateNote() {
+  const topic = document.getElementById('genTopic').value.trim();
+  if (!topic) { toast('请输入创作主题','error'); return; }
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) { toast('请填写 API Key','error'); return; }
+
+  localStorage.setItem('xhs_api_key', apiKey);
+  localStorage.setItem('xhs_base_url', document.getElementById('apiBaseUrl').value);
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true; btn.textContent = '⏳ AI 生成中…';
+
+  // 声明在 try 之前，避免 finally 块访问时触发 TDZ
+  let _retryTimer = null;
+
+  try {
+    const body = {
+      topic,
+      ref_note_ids: selectedRefNotes.map(n => n.note_id||n['笔记id']||'').filter(Boolean),
+      extra_requirements: document.getElementById('extraReq').value,
+      style_hint: document.getElementById('genStyle').value,
+      api_key: apiKey,
+      model: document.getElementById('apiModel').value,
+      base_url: document.getElementById('apiBaseUrl').value,
+    };
+    const r = await fetch('/api/generate', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if (!r.ok) {
+      let detail = '';
+      try { detail = (await r.json()).detail || ''; } catch(_) {}
+      const msg = detail || '未知错误';
+      const is429 = msg.includes('429') || msg.includes('频率');
+      const hint = msg.includes('401') || msg.includes('无效') || msg.includes('过期')
+        ? '请检查 API Key 是否正确，以及 Base URL 是否与服务商匹配'
+        : is429 ? '已自动重试 3 次仍失败。建议切换另一个免费模型，或等 1-2 分钟后重试'
+        : msg.includes('连接') ? '请检查网络连接或 Base URL 地址'
+        : '';
+      showGenError(msg, hint, is429);
+      if (is429) startRetryCountdown(btn, 60);
+      return;
+    }
+    const d = await r.json();
+    document.getElementById('outTitle').value = d.title || '';
+    document.getElementById('outContent').value = d.content || '';
+    document.getElementById('outTags').innerHTML = (d.tags||[]).map(t=>`<span class="pill tag">#${escHtml(t)}</span>`).join('');
+    // 隐藏错误提示（如果有）
+    const errBox = document.getElementById('genError');
+    if (errBox) errBox.style.display = 'none';
+    document.getElementById('genResult').style.display = 'block';
+    toast('生成成功！🎉','success');
+  } catch(e) { showGenError(e.message, ''); }
+  finally {
+    // 无冷却倒计时时立即复原按钮；有倒计时则由倒计时接管
+    if (!_retryTimer) {
+      btn.disabled = false;
+      btn.textContent = '✨ AI 一键生成';
+    }
+  }
+
+function showGenError(msg, hint, is429 = false) {
+  let box = document.getElementById('genError');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'genError';
+    box.style.cssText = 'margin-top:14px;padding:14px 18px;background:#fee2e2;border-radius:10px;border-left:4px solid var(--red)';
+    document.getElementById('genBtn').insertAdjacentElement('afterend', box);
+  }
+  box.style.display = 'block';
+  const switchModelHtml = is429 ? `
+    <div style="margin-top:10px">
+      <span style="font-size:.82rem;color:#7f1d1d">快速切换模型：</span><br>
+      <button onclick="selectFreeModel('openai/gpt-4o-mini')" style="margin:3px 4px 0 0;padding:3px 10px;border-radius:6px;border:1px solid #fca5a5;background:#fff;cursor:pointer;font-size:.8rem">GPT-4o Mini</button>
+      <button onclick="selectFreeModel('google/gemini-3-flash-preview')" style="margin:3px 4px 0 0;padding:3px 10px;border-radius:6px;border:1px solid #fca5a5;background:#fff;cursor:pointer;font-size:.8rem">Gemini 3 Flash</button>
+      <button onclick="selectFreeModel('moonshotai/kimi-k2.5')" style="margin:3px 4px 0 0;padding:3px 10px;border-radius:6px;border:1px solid #fca5a5;background:#fff;cursor:pointer;font-size:.8rem">Kimi K2.5</button>
+      <button onclick="selectFreeModel('qwen/qwen3.5-flash-02-23')" style="margin:3px 4px 0 0;padding:3px 10px;border-radius:6px;border:1px solid #fca5a5;background:#fff;cursor:pointer;font-size:.8rem">Qwen 3.5 Flash</button>
+    </div>` : '';
+  box.innerHTML = `<div style="font-weight:600;color:#991b1b;font-size:.9rem">❌ 生成失败</div>
+    <div style="color:#7f1d1d;font-size:.85rem;margin-top:6px;white-space:pre-wrap">${escHtml(msg)}</div>
+    ${hint ? `<div style="color:#b91c1c;font-size:.82rem;margin-top:8px">💡 ${escHtml(hint)}</div>` : ''}
+    ${switchModelHtml}`;
+  toast('生成失败，请查看错误提示', 'error');
+}
+
+function startRetryCountdown(btn, seconds) {
+  if (_retryTimer) clearInterval(_retryTimer);
+  let remaining = seconds;
+  btn.disabled = true;
+  btn.textContent = `⏳ 冷却中 ${remaining}s 后可重试`;
+  _retryTimer = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) {
+      clearInterval(_retryTimer);
+      _retryTimer = null;
+      btn.disabled = false;
+      btn.textContent = '✨ AI 一键生成';
+      toast('冷却完毕，可以重试了', 'info');
+    } else {
+      btn.textContent = `⏳ 冷却中 ${remaining}s 后可重试`;
+    }
+  }, 1000);
+}
+}
+
+function copyToPublish() {
+  document.getElementById('pubTitle').value = document.getElementById('outTitle').value;
+  document.getElementById('pubContent').value = document.getElementById('outContent').value;
+  const tags = document.querySelectorAll('#outTags .pill');
+  const tagText = Array.from(tags).map(t=>t.textContent.replace('#','')).join(' ');
+  document.getElementById('pubTags').value = tagText;
+  document.getElementById('titleCount').textContent = `${document.getElementById('pubTitle').value.length} / 20`;
+  goStep(5);
+  toast('内容已复制到发布页','success');
+}
+
+// ── 内容管理（/manage）────────────────────────────────────────────────────────
+function switchManageTab(tab) {
+  document.querySelectorAll('.manage-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.manage-tab-content').forEach(c => c.classList.remove('active'));
+  const el = document.getElementById('manage' + tab.charAt(0).toUpperCase() + tab.slice(1));
+  if (el) el.classList.add('active');
+  if (tab === 'drafts') loadGenHistory();
+  else if (tab === 'notes') loadCrawlNotes();
+  else if (tab === 'images') loadManageImages();
+  else if (tab === 'publish') loadPublishRecords();
+}
+
+async function loadCrawlNotes() {
+  const box = document.getElementById('crawlNotesList');
+  const kw = document.getElementById('manageNotesKeyword')?.value?.trim() || '';
+  box.innerHTML = '<div style="text-align:center;padding:20px;color:var(--gray-7)">加载中…</div>';
+  try {
+    const url = '/api/cms/notes?limit=100' + (kw ? '&keyword=' + encodeURIComponent(kw) : '');
+    const r = await fetch(url);
+    const d = await r.json();
+    const notes = d.notes || [];
+    if (!notes.length) {
+      box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-7)">暂无采集笔记，请先在首页执行采集</div>';
+      return;
+    }
+    box.innerHTML = notes.map(n => {
+      const title = escHtml((n.title || '').substring(0, 36)) || '（无标题）';
+      const score = n.viral_score != null ? n.viral_score.toFixed(1) : '-';
+      return `<div class="crawl-note-row">
+        <div><span class="score-badge score-${parseFloat(score)>=50?'hot':parseFloat(score)>=30?'warm':'cold'}">${score}</span>
+        ${title} · ${escHtml(n.keyword || '')}</div>
+        <a href="${escHtml(n.note_url || '#')}" target="_blank" class="link-btn">查看</a>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = `<div style="color:var(--red);padding:20px">加载失败: ${escHtml(e.message)}</div>`;
+  }
+}
+
+async function loadManageImages() {
+  const box = document.getElementById('manageImagesList');
+  box.innerHTML = '<div style="text-align:center;padding:20px;color:var(--gray-7)">加载中…</div>';
+  try {
+    const r = await fetch('/api/images/list');
+    const d = await r.json();
+    const imgs = d.images || [];
+    if (!imgs.length) {
+      box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-7)">暂无图片，可在发布页上传或生成</div>';
+      return;
+    }
+    box.innerHTML = '<div class="image-grid" style="margin-top:12px">' + imgs.map(img =>
+      `<div class="image-card" style="cursor:default;position:relative">
+        <img src="/api/images/preview?path=${encodeURIComponent(img.path)}" alt="${escHtml(img.filename || '')}" onerror="this.src='/static/img-placeholder.png'"/>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;font-size:.7rem;padding:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(img.filename || '')}</div>
+      </div>`
+    ).join('') + '</div>';
+  } catch (e) {
+    box.innerHTML = `<div style="color:var(--red);padding:20px">加载失败: ${escHtml(e.message)}</div>`;
+  }
+}
+
+async function loadPublishRecords() {
+  const box = document.getElementById('publishRecordsList');
+  box.innerHTML = '<div style="text-align:center;padding:20px;color:var(--gray-7)">加载中…</div>';
+  try {
+    const r = await fetch('/api/cms/publish-records?limit=50');
+    const d = await r.json();
+    const items = d.items || [];
+    if (!items.length) {
+      box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-7)">暂无发布记录</div>';
+      return;
+    }
+    box.innerHTML = items.map(rec => {
+      const statusBadge = rec.status === 'published' ? '<span class="score-badge score-hot">已发布</span>' :
+        rec.status === 'failed' ? '<span class="score-badge" style="background:#fee2e2;color:#991b1b">失败</span>' :
+        '<span class="score-badge score-cold">' + escHtml(rec.status || '') + '</span>';
+      const url = rec.xhs_url ? `<a href="${escHtml(rec.xhs_url)}" target="_blank" class="link-btn">查看</a>` : '';
+      return `<div class="publish-record-row">
+        <div>${statusBadge} 草稿 ${escHtml(rec.draft_id || '')} ${rec.published_at ? '· ' + (rec.published_at || '').slice(0,19) : ''}
+        ${rec.error_message ? '<span style="color:var(--red);font-size:.8rem">' + escHtml(rec.error_message) + '</span>' : ''}</div>
+        ${url}
+      </div>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = `<div style="color:var(--red);padding:20px">加载失败: ${escHtml(e.message)}</div>`;
+  }
+}
+
+// ── 生图模块（/img-gen）────────────────────────────────────────────────────────
+function switchImgGenTab(tab) {
+  document.querySelectorAll('.img-gen-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.img-gen-content').forEach(c => c.classList.remove('active'));
+  const el = document.getElementById('imgGen' + tab.charAt(0).toUpperCase() + tab.slice(1));
+  if (el) el.classList.add('active');
+  if (tab === 'assets') loadImgGenAssets();
+}
+
+async function analyzeUploadedImage() {
+  const input = document.getElementById('analyzeImageInput');
+  if (!input?.files?.length) { toast('请选择图片', 'error'); return; }
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true; btn.textContent = '⏳ 分析中…';
+  const fd = new FormData();
+  fd.append('image', input.files[0]);
+  fd.append('api_key', document.getElementById('analyzeApiKey')?.value || '');
+  try {
+    const r = await fetch('/api/img-gen/analyze', { method: 'POST', body: fd });
+    if (!r.ok) throw new Error((await r.json()).detail || '分析失败');
+    const d = await r.json();
+    const el = document.getElementById('analyzeResult');
+    el.style.display = 'block';
+    const prompts = d.suggested_prompts || [];
+    el.innerHTML = `
+      <div><strong>构图</strong> ${escHtml(d.composition || '-')}</div>
+      <div style="margin-top:8px"><strong>风格</strong> ${escHtml(d.style || '-')}</div>
+      <div style="margin-top:8px"><strong>色彩</strong> ${escHtml(d.colors || '-')}</div>
+      <div style="margin-top:8px"><strong>元素</strong> ${escHtml(d.elements || '-')}</div>
+      <div style="margin-top:12px"><strong>生图提示词建议</strong><ul style="margin:6px 0 0 18px">${prompts.map(p=>'<li>'+escHtml(p)+'</li>').join('')}</ul></div>
+    `;
+    toast('分析完成', 'success');
+  } catch (e) {
+    toast('分析失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '🔬 开始分析';
+  }
+}
+
+async function imgGenGenerate() {
+  const prompt = document.getElementById('imgGenPrompt')?.value?.trim();
+  if (!prompt) { toast('请填写提示词', 'error'); return; }
+  const btn = document.getElementById('imgGenBtn');
+  btn.disabled = true; btn.textContent = '⏳ 生成中…';
+  const fd = new FormData();
+  fd.append('prompt', prompt);
+  fd.append('api_key', document.getElementById('imgGenApiKey')?.value || '');
+  const refInput = document.getElementById('imgGenRefInput');
+  if (refInput?.files?.length) fd.append('image', refInput.files[0]);
+  try {
+    const r = await fetch('/api/images/generate-nano', { method: 'POST', body: fd });
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
+      throw new Error(Array.isArray(d.detail) ? d.detail.map(x=>x.msg||x).join('; ') : d.detail || '生图失败');
+    }
+    const d = await r.json();
+    toast('生图成功！已加入素材库', 'success');
+    document.getElementById('imgGenPrompt').value = '';
+    if (refInput) refInput.value = '';
+    loadImgGenAssets();
+  } catch (e) {
+    toast('生图失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '🎨 生成并加入素材';
+  }
+}
+
+async function loadImgGenAssets() {
+  const box = document.getElementById('imgGenAssetsGrid');
+  if (!box) return;
+  box.innerHTML = '加载中…';
+  try {
+    const r = await fetch('/api/img-gen/assets');
+    const d = await r.json();
+    const assets = d.assets || [];
+    if (!assets.length) {
+      box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-7)">暂无素材，上传或生成图片后显示</div>';
+      return;
+    }
+    box.innerHTML = assets.map(a =>
+      `<div class="image-card" style="cursor:pointer;position:relative" onclick="addAssetToPublish('${encodeURIComponent(a.path)}')">
+        <img src="/api/images/preview?path=${encodeURIComponent(a.path)}" alt="${escHtml(a.filename)}" onerror="this.src='/static/img-placeholder.png'"/>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;font-size:.68rem;padding:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escHtml(a.filename)}</div>
+      </div>`
+    ).join('');
+  } catch (e) {
+    box.innerHTML = `<div style="color:var(--red);padding:20px">加载失败: ${escHtml(e.message)}</div>`;
+  }
+}
+
+function addAssetToPublish(encodedPath) {
+  const path = decodeURIComponent(encodedPath);
+  if (location.pathname === '/img-gen') {
+    const pending = JSON.parse(sessionStorage.getItem('xhs_pending_images') || '[]');
+    if (pending.includes(path)) { toast('已在待发布列表', 'info'); return; }
+    pending.push(path);
+    sessionStorage.setItem('xhs_pending_images', JSON.stringify(pending));
+    toast('已加入，去发布页将自动填充', 'success');
+    return;
+  }
+  if (selectedImages.includes(path)) { toast('已存在于发布列表', 'info'); return; }
+  addImageCard(path, (path||'').split(/[/\\]/).pop() || '');
+  toast('已加入发布列表', 'success');
+}
+
+// ── 素材库选择弹窗（发布页）──────────────────────────────────────────────────
+async function openAssetPicker() {
+  document.getElementById('assetPickerModal').style.display = 'flex';
+  const grid = document.getElementById('assetPickerGrid');
+  grid.innerHTML = '加载中…';
+  try {
+    const r = await fetch('/api/img-gen/assets');
+    const d = await r.json();
+    const assets = d.assets || [];
+    if (!assets.length) {
+      grid.innerHTML = '<div style="padding:20px;color:var(--gray-7)">暂无素材，请先上传或生成</div>';
+      return;
+    }
+    grid.innerHTML = assets.map(a =>
+      `<div class="asset-picker-item" data-path="${encodeURIComponent(a.path)}" onclick="selectAssetFromPicker('${encodeURIComponent(a.path)}', '${escHtml(a.filename).replace(/'/g,"\\'")}')">
+        <img src="/api/images/preview?path=${encodeURIComponent(a.path)}" alt="${escHtml(a.filename)}" style="width:100%;height:100%;object-fit:cover" onerror="this.src='/static/img-placeholder.png'"/>
+      </div>`
+    ).join('');
+  } catch (e) {
+    grid.innerHTML = `<div style="color:var(--red);padding:20px">加载失败</div>`;
+  }
+}
+
+function selectAssetFromPicker(encodedPath, filename) {
+  const path = decodeURIComponent(encodedPath);
+  if (selectedImages.includes(path)) { toast('已存在', 'info'); return; }
+  addImageCard(path, filename || (path||'').split(/[/\\]/).pop());
+  toast('已加入发布列表', 'success');
+  closeAssetPicker();
+}
+
+function closeAssetPicker() {
+  document.getElementById('assetPickerModal').style.display = 'none';
+}
+
+// ── 内容管理（/manage）────────────────────────────────────────────────────────
+async function loadGenHistory() {
+  const box = document.getElementById('genHistoryList');
+  if (!box) return;
+  box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-7)">加载中…</div>';
+  try {
+    const r = await fetch('/api/generate/history?limit=50');
+    const d = await r.json();
+    const items = d.items || [];
+    if (!items.length) {
+      box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--gray-7)">暂无生成记录，去 <a href="/" style="color:var(--pink)">AI 仿写</a> 生成第一篇吧</div>';
+      return;
+    }
+    box.innerHTML = items.map(g => {
+      const title = escHtml((g.title || '').substring(0, 28)) || '（无标题）';
+      const topic = escHtml((g.topic || '').substring(0, 30));
+      const time = (g.created_at || '').replace('T', ' ').substring(0, 19);
+      const preview = escHtml((g.content || '').substring(0, 80));
+      return `<div class="gen-history-item" data-id="${escHtml(g.id)}">
+        <div class="meta">
+          <div class="title">${title}</div>
+          <div class="time">📌 ${topic} · ${time}</div>
+          <div class="preview">${preview}…</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" style="font-size:.82rem;padding:6px 12px" onclick="useGenForPublish('${escHtml(g.id)}')">➡️ 去发布</button>
+          <button class="btn btn-secondary" style="font-size:.82rem;padding:6px 12px" onclick="deleteGen('${escHtml(g.id)}')">🗑 删除</button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    box.innerHTML = `<div style="color:var(--red);padding:20px">加载失败: ${escHtml(e.message)}</div>`;
+  }
+}
+
+async function useGenForPublish(genId) {
+  try {
+    const r = await fetch('/api/generate/history');
+    const d = await r.json();
+    const g = (d.items || []).find(x => x.id === genId);
+    if (!g) { toast('未找到该记录', 'error'); return; }
+    sessionStorage.setItem('xhs_pending_publish', JSON.stringify({
+      draft_id: genId,
+      title: g.title || '',
+      content: g.content || '',
+      tags: (g.tags || []).join(' '),
+      images: g.images || [],
+    }));
+    window.location.href = '/';
+  } catch (e) { toast('加载失败: ' + e.message, 'error'); }
+}
+
+async function deleteGen(genId) {
+  if (!confirm('确定删除这条生成记录？')) return;
+  try {
+    const r = await fetch('/api/generate/history/' + encodeURIComponent(genId), { method: 'DELETE' });
+    if (!r.ok) throw new Error(await r.text());
+    toast('已删除', 'success');
+    loadGenHistory();
+  } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+// ── 图片上传 ──────────────────────────────────────────────────────────────────
+function dragOver(e){e.preventDefault();document.getElementById('uploadZone').classList.add('drag-over');}
+function dragLeave(e){document.getElementById('uploadZone').classList.remove('drag-over');}
+function dropFiles(e){e.preventDefault();document.getElementById('uploadZone').classList.remove('drag-over');uploadImages(e.dataTransfer.files);}
+
+async function uploadImages(files) {
+  for (const file of Array.from(files)) {
+    const fd = new FormData(); fd.append('file', file);
+    try {
+      const r = await fetch('/api/images/upload',{method:'POST',body:fd});
+      if (!r.ok) throw new Error(await r.text());
+      const d = await r.json();
+      addImageCard(d.path, d.filename);
+    } catch(e) { toast('上传失败: '+e.message,'error'); }
+  }
+}
+
+function addImageCard(path, filename) {
+  if (selectedImages.includes(path)) {
+    toast('图片已存在，已跳过', 'info');
+    return;
+  }
+  selectedImages.push(path);
+  const grid = document.getElementById('imageGrid');
+  const card = document.createElement('div');
+  card.className = 'image-card selected';
+  card.dataset.path = path;
+  card.draggable = true;
+  card.innerHTML = `
+    <img src="/api/images/preview?path=${encodeURIComponent(path)}" alt="${escHtml(filename || 'image')}" onerror="this.src='/static/img-placeholder.png'"/>
+    <div class="check">✓</div>
+    <div class="order-badge">#1</div>
+    <div class="drag-handle">↕ 拖拽</div>
+    <button type="button" class="cover-btn" title="设为封面（第一张）" onclick="setAsCover('${encodeURIComponent(path)}', event)">封面</button>
+    <button type="button" class="delete-btn" title="删除图片" onclick="removeImage('${encodeURIComponent(path)}', event)">✕</button>
+  `;
+  card.addEventListener('dragstart', onImageDragStart);
+  card.addEventListener('dragover', onImageDragOver);
+  card.addEventListener('drop', onImageDrop);
+  card.addEventListener('dragend', onImageDragEnd);
+  grid.appendChild(card);
+  refreshImageOrder();
+}
+
+function removeImage(encodedPath, e) {
+  if (e) e.stopPropagation();
+  const path = decodeURIComponent(encodedPath);
+  const grid = document.getElementById('imageGrid');
+  const card = Array.from(grid.children).find(el => el.dataset.path === path);
+  if (card) card.remove();
+  selectedImages = selectedImages.filter(p => p !== path);
+  refreshImageOrder();
+  toast('已删除图片', 'info', 1400);
+}
+
+function refreshImageOrder() {
+  const cards = Array.from(document.querySelectorAll('#imageGrid .image-card'));
+  cards.forEach((card, i) => {
+    const badge = card.querySelector('.order-badge');
+    if (badge) badge.textContent = i === 0 ? '封面' : `#${i + 1}`;
+  });
+  selectedImages = cards.map(card => card.dataset.path).filter(Boolean);
+}
+
+function setAsCover(encodedPath, e) {
+  if (e) e.stopPropagation();
+  const path = decodeURIComponent(encodedPath);
+  const grid = document.getElementById('imageGrid');
+  const card = Array.from(grid.children).find(el => el.dataset.path === path);
+  if (!card) return;
+  grid.insertBefore(card, grid.firstChild);
+  refreshImageOrder();
+  toast('已设为封面', 'success', 1200);
+}
+
+function clearAllImages() {
+  if (!selectedImages.length) { toast('当前没有图片可清空', 'info', 1200); return; }
+  if (!confirm('确认清空全部已上传图片？')) return;
+  document.getElementById('imageGrid').innerHTML = '';
+  selectedImages = [];
+  toast('已清空全部图片', 'success', 1200);
+}
+
+// ── Nano 生图 ─────────────────────────────────────────────────────────────────
+async function checkGeminiKeyStatus() {
+  const el = document.getElementById('nanoKeyStatus');
+  if (!el) return;
+  try {
+    const r = await fetch('/api/config/gemini-status');
+    const d = await r.json();
+    el.textContent = d.configured ? '√ 已配置' : '';
+  } catch (_) { el.textContent = ''; }
+}
+
+async function saveOpenRouterKeyToConfig() {
+  const key = document.getElementById('nanoApiKey').value.trim();
+  if (!key) { toast('请先填写 API Key', 'error'); return; }
+  try {
+    const r = await fetch('/api/config', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ openrouter_api_key: key }) });
+    if (!r.ok) throw new Error(await r.text());
+    toast('已保存到 config.json', 'success');
+    checkGeminiKeyStatus();
+  } catch (e) { toast('保存失败: ' + e.message, 'error'); }
+}
+
+async function generateNanoImage() {
+  const prompt = document.getElementById('nanoPrompt').value.trim();
+  const apiKey = document.getElementById('nanoApiKey').value.trim();
+  if (!prompt) { toast('请填写提示词', 'error'); return; }
+
+  const btn = document.getElementById('nanoGenBtn');
+  btn.disabled = true; btn.textContent = '⏳ 生成中…';
+
+  const fd = new FormData();
+  fd.append('prompt', prompt);
+  fd.append('api_key', apiKey);
+  const imgInput = document.getElementById('nanoImageInput');
+  if (imgInput?.files?.length) fd.append('image', imgInput.files[0]);
+
+  try {
+    const r = await fetch('/api/images/generate-nano', { method: 'POST', body: fd });
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
+      const msg = Array.isArray(d.detail) ? d.detail.map(x=>x.msg||x).join('; ') : (d.detail || '生图失败');
+      throw new Error(msg);
+    }
+    const d = await r.json();
+    addImageCard(d.path, d.filename);
+    if (apiKey) localStorage.setItem('xhs_openrouter_img_key', apiKey);
+    document.getElementById('nanoPrompt').value = '';
+    checkGeminiKeyStatus();
+    if (imgInput) imgInput.value = '';
+    toast('生图成功！已加入发布列表', 'success');
+  } catch (e) {
+    toast('生图失败: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '🎨 生成图片';
+  }
+}
+
+function onImageDragStart(e) {
+  _draggingImageCard = e.currentTarget;
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', e.currentTarget.dataset.path || '');
+}
+
+function onImageDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+}
+
+function onImageDrop(e) {
+  e.preventDefault();
+  const target = e.currentTarget;
+  if (!_draggingImageCard || _draggingImageCard === target) return;
+  const rect = target.getBoundingClientRect();
+  const dropAfter = e.clientX > rect.left + rect.width / 2;
+  const grid = target.parentElement;
+  if (dropAfter) grid.insertBefore(_draggingImageCard, target.nextSibling);
+  else grid.insertBefore(_draggingImageCard, target);
+  refreshImageOrder();
+}
+
+function onImageDragEnd(e) {
+  if (_draggingImageCard) _draggingImageCard.classList.remove('dragging');
+  _draggingImageCard = null;
+  e.currentTarget.classList.remove('dragging');
+  refreshImageOrder();
+}
+
+// ── 发布 ──────────────────────────────────────────────────────────────────────
+function _initScheduleMinDate() {
+  const el = document.getElementById('scheduleAt');
+  if (!el) return;
+  const now = new Date();
+  now.setMinutes(now.getMinutes() + 5);
+  el.min = now.toISOString().slice(0, 16);
+}
+
+function toggleScheduleInput() {
+  const wrap = document.getElementById('scheduleInputWrap');
+  const btn = document.getElementById('pubBtn');
+  if (document.getElementById('useSchedule').checked) {
+    wrap.style.display = 'block';
+    _initScheduleMinDate();
+    const at = document.getElementById('scheduleAt');
+    if (!at.value) {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      d.setHours(9, 0, 0, 0);
+      at.value = d.toISOString().slice(0, 16);
+    }
+    btn.textContent = '📅 设置定时发布';
+  } else {
+    wrap.style.display = 'none';
+    btn.textContent = '🚀 立即发布到小红书';
+  }
+}
+
+async function publishNote() {
+  const title = document.getElementById('pubTitle').value.trim();
+  const content = document.getElementById('pubContent').value.trim();
+  if (!title) { toast('请填写标题','error'); return; }
+  if (!content) { toast('请填写正文','error'); return; }
+  if (!selectedImages.length) { toast('请至少上传一张图片','error'); return; }
+
+  const rawTags = document.getElementById('pubTags').value;
+  const tags = rawTags.split(/[\s,，]+/).filter(Boolean);
+
+  const btn = document.getElementById('pubBtn');
+  btn.disabled = true; btn.textContent = '⏳ 发布中…';
+
+  const useSchedule = document.getElementById('useSchedule')?.checked;
+  let schedule_at = null;
+  if (useSchedule) {
+    const v = document.getElementById('scheduleAt')?.value;
+    if (v) schedule_at = v + ':00+08:00';
+    else { toast('请选择定时发布时间','error'); return; }
+  }
+
+  try {
+    const body = {
+      title, content, images: selectedImages, tags,
+      is_original: document.getElementById('isOriginal').checked,
+      visibility: document.getElementById('pubVisibility').value,
+      draft_id: window._pendingDraftId || undefined,
+      schedule_at: schedule_at || undefined,
+    };
+    if (body.draft_id) window._pendingDraftId = null;
+    const r = await fetch('/api/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const res = document.getElementById('pubResult');
+    if (!r.ok) {
+      let detail = '';
+      try { detail = (await r.json()).detail || ''; } catch(_) {}
+      res.style.display = 'block';
+      res.style.background = '#fee2e2'; res.style.color = '#991b1b';
+      res.innerHTML = `❌ 发布失败：${escHtml(detail || '请检查登录状态与图片路径')}`;
+      toast('发布失败','error');
+    } else {
+      const d = await r.json();
+      res.style.display = 'block';
+      res.style.background = '#d1fae5'; res.style.color = '#065f46';
+      res.innerHTML = schedule_at
+        ? `✅ 已设置定时发布：${escHtml(schedule_at.replace('+08:00',''))}`
+        : `✅ 发布成功！${escHtml(d.message||'')}`;
+      toast(schedule_at ? '定时发布已设置' : '发布成功！🎉','success');
+    }
+  } catch(e) {
+    toast('发布请求异常: '+e.message,'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = document.getElementById('useSchedule')?.checked ? '📅 设置定时发布' : '🚀 立即发布到小红书';
+  }
+}
+
+// ── 工具 ──────────────────────────────────────────────────────────────────────
+function toast(msg, type='info', duration=3500) {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>el.remove(), duration);
+}
+
+// ── 模型预设 ─────────────────────────────────────────────────────────────────
+const PROVIDERS = {
+  openai_gpt4o_mini: {
+    name: 'OpenAI',
+    base_url: 'https://openrouter.ai/api/v1',
+    key_url: 'https://openrouter.ai/keys',
+    hint: 'OpenRouter 聚合，一个 Key 支持多模型',
+    modelList: [{ id: 'openai/gpt-4o-mini', label: 'GPT-4o Mini', tag: '', badge: '' }],
+  },
+  google_gemini: {
+    name: 'Google',
+    base_url: 'https://openrouter.ai/api/v1',
+    key_url: 'https://openrouter.ai/keys',
+    hint: 'OpenRouter 聚合，一个 Key 支持多模型',
+    modelList: [{ id: 'google/gemini-3-flash-preview', label: 'Gemini 3 Flash', tag: '', badge: '' }],
+  },
+  moonshotai_kimi: {
+    name: 'Moonshot',
+    base_url: 'https://openrouter.ai/api/v1',
+    key_url: 'https://openrouter.ai/keys',
+    hint: 'OpenRouter 聚合，一个 Key 支持多模型',
+    modelList: [{ id: 'moonshotai/kimi-k2.5', label: 'Kimi K2.5', tag: '', badge: '' }],
+  },
+  qwen_flash: {
+    name: 'Qwen',
+    base_url: 'https://openrouter.ai/api/v1',
+    key_url: 'https://openrouter.ai/keys',
+    hint: 'OpenRouter 聚合，一个 Key 支持多模型',
+    modelList: [{ id: 'qwen/qwen3.5-flash-02-23', label: 'Qwen 3.5 Flash', tag: '', badge: '' }],
+  },
+};
+
+let currentProvider = '';
+
+function setProvider(key) {
+  const p = PROVIDERS[key];
+  const cardRow  = document.getElementById('modelCardRow');
+  const cardBtns = document.getElementById('modelCardBtns');
+  const cardNote = document.getElementById('modelCardNote');
+
+  if (!p || !key) {
+    if (cardRow) cardRow.style.display = 'none';
+    return;
+  }
+  currentProvider = key;
+
+  document.getElementById('apiBaseUrl').value = p.base_url;
+  document.getElementById('apiGetKeyLink').innerHTML =
+    `💡 ${p.hint}　<a href="${p.key_url}" target="_blank" style="color:var(--pink);font-weight:600">→ 获取 OpenRouter API Key</a>`;
+
+  const first = p.modelList[0];
+  document.getElementById('apiModel').value = first.id;
+
+  if (cardNote) cardNote.textContent = p.cardNote || '';
+  if (cardBtns) cardBtns.innerHTML = p.modelList.map((m, i) => {
+    const active = i === 0;
+    const badgeHtml = m.badge ? `<span style="font-size:.68rem;padding:1px 6px;border-radius:8px;background:#d1fae5;color:#065f46;margin-left:4px">${m.badge}</span>` : '';
+    return `<button type="button"
+      class="model-card-btn${active?' mc-active':''}"
+      data-model="${m.id}"
+      onclick="selectModelCard('${m.id}',this)"
+      style="display:inline-flex;flex-direction:column;align-items:flex-start;padding:8px 16px;border-radius:10px;
+             border:1.5px solid ${active?'var(--pink)':'var(--gray-3)'};
+             background:${active?'#fff0f3':'#fff'};cursor:pointer;gap:3px;transition:all .15s;min-width:120px">
+      <span style="font-weight:700;font-size:.82rem;color:${active?'var(--pink)':'var(--gray-9)'}">${m.label}${badgeHtml}</span>
+      <span style="font-size:.72rem;color:${active?'var(--pink)':'var(--gray-7)'}">${m.tag}</span>
+    </button>`;
+  }).join('');
+
+  if (cardRow) cardRow.style.display = 'none';
+
+  // 重置验证状态
+  _resetBadge();
+  if (!document.getElementById('apiKey').value) {
+    document.getElementById('apiKey').focus();
+    document.getElementById('apiKeyHint').textContent = '请填写 Key';
+  }
+}
+
+function selectModelCard(modelId, btn) {
+  document.getElementById('apiModel').value = modelId;
+  document.querySelectorAll('.model-card-btn').forEach(b => {
+    b.style.borderColor = 'var(--gray-3)';
+    b.style.background = '#fff';
+    b.querySelectorAll('span').forEach((s, i) => { if(i===0) s.style.color='var(--gray-9)'; else s.style.color='var(--gray-7)'; });
+    b.classList.remove('mc-active');
+  });
+  btn.style.borderColor = 'var(--pink)';
+  btn.style.background = '#fff0f3';
+  btn.querySelectorAll('span').forEach(s => s.style.color='var(--pink)');
+  btn.classList.add('mc-active');
+  _resetBadge();
+}
+
+function onModelInputChange() {
+  // 手动修改模型名称时，取消卡片选中高亮
+  const val = document.getElementById('apiModel').value.trim();
+  document.querySelectorAll('.model-card-btn').forEach(b => {
+    const active = b.dataset.model === val;
+    b.style.borderColor = active ? 'var(--pink)' : 'var(--gray-3)';
+    b.style.background  = active ? '#fff0f3' : '#fff';
+    b.querySelectorAll('span').forEach(s => s.style.color = active ? 'var(--pink)' : '');
+    b.classList.toggle('mc-active', active);
+  });
+}
+
+function _resetBadge() {
+  const badge = document.getElementById('apiStatusBadge');
+  if (badge && badge.textContent !== '未验证') {
+    badge.textContent = '未验证';
+    badge.style.background = 'var(--gray-2)';
+    badge.style.color = 'var(--gray-7)';
+    document.getElementById('testResult').style.display = 'none';
+  }
+}
+
+// 保留兼容：错误框中快切模型
+function selectFreeModel(modelId) {
+  document.getElementById('apiModel').value = modelId;
+  onModelInputChange();
+}
+
+async function testApiKey() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const model  = document.getElementById('apiModel').value.trim();
+  const baseUrl = document.getElementById('apiBaseUrl').value.trim();
+  if (!apiKey) { toast('请先填写 API Key', 'error'); document.getElementById('apiKey').focus(); return; }
+
+  const btn = document.getElementById('testBtn');
+  const resultBox = document.getElementById('testResult');
+  const badge = document.getElementById('apiStatusBadge');
+  btn.disabled = true; btn.textContent = '⏳ 验证中…';
+
+  try {
+    const r = await fetch('/api/test-llm', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({api_key: apiKey, model, base_url: baseUrl}),
+    });
+    const d = await r.json();
+    if (r.ok) {
+      resultBox.style.display = 'block';
+      resultBox.style.background = '#d1fae5'; resultBox.style.color = '#065f46';
+      resultBox.textContent = d.message || '✅ 验证通过';
+      badge.textContent = '✅ 已验证';
+      badge.style.background = '#d1fae5'; badge.style.color = '#065f46';
+      toast('API Key 验证通过！', 'success');
+    } else {
+      resultBox.style.display = 'block';
+      resultBox.style.background = '#fee2e2'; resultBox.style.color = '#991b1b';
+      resultBox.textContent = d.detail || '验证失败';
+      badge.textContent = '❌ 无效';
+      badge.style.background = '#fee2e2'; badge.style.color = '#991b1b';
+    }
+  } catch(e) {
+    resultBox.style.display = 'block';
+    resultBox.style.background = '#fee2e2'; resultBox.style.color = '#991b1b';
+    resultBox.textContent = '网络请求失败: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = '🔍 测试';
+  }
+}
+
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

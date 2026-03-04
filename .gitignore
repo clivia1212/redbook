@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+config.json
+cookie.txt
+cookies.json
+cms.db
+xhs.db
+outputs/
+*.log
+*.tar.gz
